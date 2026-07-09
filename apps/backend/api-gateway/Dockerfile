@@ -9,7 +9,7 @@ COPY apps/backend/api-gateway /workspace/apps/backend/api-gateway
 RUN gradle :apps:backend:api-gateway:bootJar --no-daemon -x test
 
 # --- Runtime stage ---
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S atvp && adduser -S atvp -G atvp
 WORKDIR /app
 COPY --from=build /workspace/apps/backend/api-gateway/build/libs/api-gateway.jar /app/app.jar
