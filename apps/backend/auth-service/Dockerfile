@@ -1,5 +1,5 @@
 # --- Build stage ---
-FROM gradle:8.9-jdk21-alpine AS build
+FROM gradle:9.6-jdk21-alpine AS build
 WORKDIR /workspace
 
 COPY settings.gradle.kts build.gradle.kts gradle.properties /workspace/
