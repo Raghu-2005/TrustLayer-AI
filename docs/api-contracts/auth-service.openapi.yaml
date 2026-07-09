@@ -1,0 +1,148 @@
+openapi: 3.0.3
+info:
+  title: ATVP Auth Service
+  version: 1.0.0
+servers:
+  - url: /api/v1/auth
+paths:
+  /register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12 }
+      responses:
+        "201":
+          description: User created, verification email sent
+        "409":
+          description: Email already registered
+  /verify-email:
+    post:
+      summary: Confirm email using signed token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        "200": { description: Email verified }
+        "400": { description: Invalid or expired token }
+  /login:
+    post:
+      summary: Authenticate with email/password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                mfaCode: { type: string, nullable: true }
+      responses:
+        "200":
+          description: Tokens issued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenPair" }
+        "401": { description: Invalid credentials }
+        "428":
+          description: MFA required (mfaCode missing)
+  /refresh:
+    post:
+      summary: Rotate access/refresh token pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenPair" }
+        "401": { description: Token invalid, expired, or reuse detected (family revoked) }
+  /forgot-password:
+    post:
+      summary: Trigger password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "202": { description: If the account exists, an email was sent }
+  /reset-password:
+    post:
+      summary: Reset password using signed token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token: { type: string }
+                newPassword: { type: string, minLength: 12 }
+      responses:
+        "200": { description: Password updated }
+        "400": { description: Invalid or expired token }
+  /mfa/enable:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Begin TOTP enrollment
+      responses:
+        "200":
+          description: TOTP secret + otpauth URI (QR)
+  /mfa/verify:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Confirm TOTP code to activate MFA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { description: MFA enabled }
+        "400": { description: Invalid code }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    TokenPair:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, example: 900 }

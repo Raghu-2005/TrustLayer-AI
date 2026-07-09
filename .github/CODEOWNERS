@@ -1,0 +1,7 @@
+# Default owners for everything, until per-service teams are established.
+*                                   @atvp-platform-team
+apps/backend/auth-service/          @atvp-platform-team
+apps/backend/api-gateway/           @atvp-platform-team
+apps/backend/user-service/          @atvp-platform-team
+apps/frontend/                      @atvp-platform-team
+docs/                               @atvp-platform-team

@@ -1,0 +1,106 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:atvp_auth}
+    username: ${DB_USER:atvp}
+    password: ${DB_PASSWORD:atvp}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # schema is owned by Flyway migrations, never by Hibernate auto-DDL
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:unconfigured-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:unconfigured-google-client-secret}
+            scope: [ email, profile ]
+          github:
+            client-id: ${GITHUB_CLIENT_ID:unconfigured-github-client-id}
+            client-secret: ${GITHUB_CLIENT_SECRET:unconfigured-github-client-secret}
+            scope: [ read:user, user:email ]
+          microsoft:
+            client-id: ${MICROSOFT_CLIENT_ID:unconfigured-microsoft-client-id}
+            client-secret: ${MICROSOFT_CLIENT_SECRET:unconfigured-microsoft-client-secret}
+            scope: [ openid, email, profile ]
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          microsoft:
+            authorization-uri: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+            token-uri: https://login.microsoftonline.com/common/oauth2/v2.0/token
+            jwk-set-uri: https://login.microsoftonline.com/common/discovery/v2.0/keys
+            user-info-uri: https://graph.microsoft.com/oidc/userinfo
+            user-name-attribute: email
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:${server.port}/api/v1/auth/.well-known/jwks.json
+
+atvp:
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8081/api/v1/auth}
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  jwt:
+    issuer: ${JWT_ISSUER:https://auth.atvp.dev}
+    key-id: ${JWT_KEY_ID:atvp-dev-key-1}
+    access-token-ttl-seconds: 900
+    private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+  auth:
+    refresh-token-ttl-days: 7
+  mfa:
+    encryption-key-base64: ${MFA_ENCRYPTION_KEY_BASE64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+  mail:
+    from-address: ${MAIL_FROM:no-reply@atvp.dev}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId}]"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

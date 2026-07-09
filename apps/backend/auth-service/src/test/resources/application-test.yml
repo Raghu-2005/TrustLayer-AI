@@ -1,0 +1,11 @@
+spring:
+  flyway:
+    enabled: true
+  mail:
+    host: localhost
+    port: 3025
+atvp:
+  public-base-url: http://localhost:8081/api/v1/auth
+  frontend-base-url: http://localhost:5173
+  cors:
+    allowed-origins: http://localhost:5173

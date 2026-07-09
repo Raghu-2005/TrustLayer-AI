@@ -1,0 +1,20 @@
+name: api-gateway
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/backend/api-gateway/**"
+      - "libs/common-kernel/**"
+      - ".github/workflows/api-gateway.yml"
+  pull_request:
+    paths:
+      - "apps/backend/api-gateway/**"
+      - "libs/common-kernel/**"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci-common.yml
+    with:
+      module: ":apps:backend:api-gateway"
+      image-name: "atvp-api-gateway"

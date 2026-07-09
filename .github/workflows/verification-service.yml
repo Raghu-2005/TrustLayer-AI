@@ -1,0 +1,20 @@
+name: verification-service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/backend/verification-service/**"
+      - "libs/common-kernel/**"
+      - ".github/workflows/verification-service.yml"
+  pull_request:
+    paths:
+      - "apps/backend/verification-service/**"
+      - "libs/common-kernel/**"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci-common.yml
+    with:
+      module: ":apps:backend:verification-service"
+      image-name: "atvp-verification-service"

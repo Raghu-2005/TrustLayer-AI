@@ -1,0 +1,20 @@
+name: auth-service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/backend/auth-service/**"
+      - "libs/common-kernel/**"
+      - ".github/workflows/auth-service.yml"
+  pull_request:
+    paths:
+      - "apps/backend/auth-service/**"
+      - "libs/common-kernel/**"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci-common.yml
+    with:
+      module: ":apps:backend:auth-service"
+      image-name: "atvp-auth-service"

@@ -1,0 +1,112 @@
+openapi: 3.0.3
+info:
+  title: ATVP Verification Service
+  version: 1.0.0
+servers:
+  - url: /api/v1/verifications
+security:
+  - bearerAuth: []
+paths:
+  /:
+    post:
+      summary: Submit an AI response for verification
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 20000 }
+                sourceModel: { type: string, example: "gpt-4o" }
+                orgId: { type: string, format: uuid, nullable: true }
+      responses:
+        "202":
+          description: Accepted, processing async
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verificationId: { type: string, format: uuid }
+                  status: { type: string, example: PENDING }
+        "429": { description: Quota exceeded }
+    get:
+      summary: List verification requests for the current user/org
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 0 }
+        - in: query
+          name: size
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Paginated list
+  /{id}:
+    get:
+      summary: Get verification report
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Verification report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VerificationReport" }
+        "404": { description: Not found }
+  /{id}/stream:
+    get:
+      summary: Server-Sent Events stream of per-claim verification progress
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: text/event-stream of ClaimVerdict events
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ClaimVerdict:
+      type: object
+      properties:
+        claimId: { type: string, format: uuid }
+        text: { type: string }
+        category: { type: string }
+        verdict: { type: string, enum: [SUPPORTED, CONTRADICTED, UNVERIFIABLE] }
+        confidence: { type: number, format: float }
+        evidence:
+          type: array
+          items:
+            type: object
+            properties:
+              sourceName: { type: string }
+              url: { type: string }
+              stance: { type: string, enum: [SUPPORTS, CONTRADICTS, NEUTRAL] }
+              relevanceScore: { type: number, format: float }
+    VerificationReport:
+      type: object
+      properties:
+        requestId: { type: string, format: uuid }
+        status: { type: string, enum: [PENDING, EXTRACTING, VERIFYING, COMPLETED, FAILED] }
+        trustScore: { type: number, format: float, example: 82.4 }
+        scoreBreakdown: { type: object, additionalProperties: true }
+        claims:
+          type: array
+          items: { $ref: "#/components/schemas/ClaimVerdict" }
+        explanation: { type: string }
+        completedAt: { type: string, format: date-time, nullable: true }
