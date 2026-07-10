@@ -4,18 +4,54 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      # Major-version bumps to the Spring ecosystem need a deliberate,
+      # tested upgrade (Spring Framework 7.x pairs with Spring Boot 4.x,
+      # not the 3.3.x this project is pinned to) — patch/minor only.
+      - dependency-name: "org.springframework*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.springframework.boot:*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "org.springframework.cloud:*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "npm"
     directory: "/apps/frontend"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      # Major bumps of core build tooling (Vite, Vitest, ESLint) need manual
+      # verification against the rest of the toolchain before merging.
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@typescript-eslint/*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "docker"
     directories:
       - "/apps/backend/auth-service"
       - "/apps/backend/api-gateway"
       - "/apps/backend/user-service"
+      - "/apps/backend/ai-service"
+      - "/apps/backend/verification-service"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      # Stay on JDK 21 / Gradle 8.x until deliberately upgraded and retested.
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "gradle"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 5
